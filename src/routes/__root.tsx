@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { PwaInstallPrompt } from "@/components/site/PwaInstallPrompt";
+import { NotificationPermissionPrompt } from "@/components/dashboard/NotificationCenter";
 import { AuthProvider } from "@/lib/auth";
 
 function NotFoundComponent() {
@@ -165,6 +166,7 @@ function RootComponent() {
       >
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <NotificationPermissionPrompt />
         <PwaInstallPrompt />
         <Toaster richColors position="top-right" />
       </AuthProvider>

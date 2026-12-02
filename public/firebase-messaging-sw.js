@@ -35,7 +35,7 @@ messaging.onBackgroundMessage((payload) => {
 
   self.registration.showNotification(title, {
     body,
-    icon: "/favicon.png",
+    icon: "/pwa-192.png",
     badge: "/logo-mark.png",
     vibrate: [200, 100, 200],
     silent: false,

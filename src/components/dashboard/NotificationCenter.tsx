@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { EmptyState, PageHeader, Panel } from "@/components/dashboard/DashboardShell";
+import { playNotificationChime } from "@/components/dashboard/NotificationsBell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, useRoles, type Role } from "@/lib/auth";
 import { detectDeviceLabel, isPushSupported, requestFcmToken } from "@/lib/firebase-web";
@@ -141,6 +142,7 @@ export function NotificationSettingsCard({ role }: { role: Role }) {
         await savePrefs({ push_enabled: true });
       }
       qc.invalidateQueries({ queryKey: ["fcm-tokens", user.id] });
+      playNotificationChime();
       toast.success("Notifications Push activées sur cet appareil !");
     } catch (err) {
       toast.error("Erreur lors de l'activation", {
@@ -478,7 +480,7 @@ export function NotificationsPageView({ role }: { role: Role }) {
   );
 }
 
-const PROMPT_DISMISS_KEY = "permiconduit_push_prompt_dismissed_v1";
+const PROMPT_DISMISS_PREFIX = "permiconduit_push_prompt_dismissed_v2_";
 
 export function NotificationPermissionPrompt() {
   const { user } = useAuth();
@@ -495,23 +497,58 @@ export function NotificationPermissionPrompt() {
 
   useEffect(() => {
     if (!user || typeof window === "undefined") return;
-    if (!("Notification" in window) || Notification.permission !== "default") return;
-    try {
-      if (sessionStorage.getItem(PROMPT_DISMISS_KEY) === "1") return;
-    } catch {
-      // ignore
-    }
-    isPushSupported().then((ok) => {
-      if (ok && Notification.permission === "default") {
-        setOpen(true);
+    if (!("Notification" in window)) return;
+
+    let cancelled = false;
+
+    isPushSupported().then(async (ok) => {
+      if (!ok || cancelled) return;
+
+      // Si la permission est déjà accordée (ex: nouveau compte ou changement de compte sur le même téléphone),
+      // on enregistre automatiquement le jeton FCM de cet appareil pour l'utilisateur connecté.
+      if (Notification.permission === "granted") {
+        try {
+          const res = await requestFcmToken();
+          if (res.token && !cancelled) {
+            await (supabase as unknown as { from: (t: string) => any })
+              .from("fcm_tokens")
+              .upsert(
+                {
+                  user_id: user.id,
+                  role: primaryRole,
+                  token: res.token,
+                  device_label: detectDeviceLabel(),
+                  updated_at: new Date().toISOString(),
+                },
+                { onConflict: "token" },
+              );
+            qc.invalidateQueries({ queryKey: ["fcm-tokens", user.id] });
+          }
+        } catch {
+          // ignore silent sync errors
+        }
+        return;
       }
+
+      if (Notification.permission !== "default") return;
+      try {
+        if (sessionStorage.getItem(`${PROMPT_DISMISS_PREFIX}${user.id}`) === "1") return;
+      } catch {
+        // ignore
+      }
+      if (!cancelled) setOpen(true);
     });
-  }, [user]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, primaryRole, qc]);
 
   function dismiss() {
     setOpen(false);
+    if (!user) return;
     try {
-      sessionStorage.setItem(PROMPT_DISMISS_KEY, "1");
+      sessionStorage.setItem(`${PROMPT_DISMISS_PREFIX}${user.id}`, "1");
     } catch {
       // ignore
     }
@@ -541,6 +578,7 @@ export function NotificationPermissionPrompt() {
         );
       if (error) throw error;
       qc.invalidateQueries({ queryKey: ["fcm-tokens", user.id] });
+      playNotificationChime();
       toast.success("Notifications activées sur cet appareil !");
       setOpen(false);
     } catch (err) {

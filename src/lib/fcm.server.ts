@@ -200,15 +200,6 @@ export async function sendPushToUsers(params: {
                 link: params.link ?? "/",
                 category: params.category,
               },
-              android: {
-                priority: "high",
-                notification: {
-                  sound: "default",
-                  default_sound: true,
-                  default_vibrate_timings: true,
-                  notification_priority: "PRIORITY_MAX",
-                },
-              },
               webpush: {
                 headers: {
                   Urgency: "high",
@@ -220,8 +211,8 @@ export async function sendPushToUsers(params: {
                 notification: {
                   title: params.title,
                   body: params.body,
-                  icon: "https://permiconduit.vercel.app/favicon.png",
-                  badge: "https://permiconduit.vercel.app/logo-mark.png",
+                  icon: "https://www.permiconduit.tn/pwa-192.png",
+                  badge: "https://www.permiconduit.tn/logo-mark.png",
                   vibrate: [200, 100, 200],
                   silent: false,
                   renotify: true,
@@ -240,7 +231,7 @@ export async function sendPushToUsers(params: {
           const errText = await res.text();
           lastError = errText.slice(0, 200);
           console.error("[FCM] Send failed:", errText);
-          if (errText.includes("UNREGISTERED") || errText.includes("INVALID_ARGUMENT")) {
+          if (errText.includes("UNREGISTERED") || errText.includes("not a valid FCM registration token")) {
             deadTokenIds.push(entry.id);
           }
         }
