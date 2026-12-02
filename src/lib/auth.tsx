@@ -50,8 +50,12 @@ export function AuthProvider({
 export const useAuth = () => useContext(AuthCtx);
 
 export async function fetchRoles(userId: string): Promise<Role[]> {
-  const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-  return (data ?? []).map((r) => r.role as Role);
+  try {
+    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    return (data ?? []).map((r) => r.role as Role);
+  } catch {
+    return [];
+  }
 }
 
 export function useRoles() {
@@ -71,11 +75,16 @@ export function homeForRoles(roles: Role[]): "/admin" | "/pro" | "/eleve" {
 
 /** Client-side gate used in role layouts' beforeLoad (data itself is protected by RLS). */
 export async function requireRole(role: Role) {
-  const { data: sessionData } = await supabase.auth.getSession();
-  let user = sessionData.session?.user ?? null;
-  if (!user) {
-    const { data } = await supabase.auth.getUser();
-    user = data.user ?? null;
+  let user = null;
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    user = sessionData.session?.user ?? null;
+    if (!user) {
+      const { data } = await supabase.auth.getUser();
+      user = data.user ?? null;
+    }
+  } catch {
+    user = null;
   }
   if (!user) throw redirect({ to: "/auth" });
   const roles = await fetchRoles(user.id);

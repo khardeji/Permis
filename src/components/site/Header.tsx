@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useMatch, useNavigate } from "@tanstack/react-router";
 import { Menu, X, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
@@ -20,9 +20,15 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
   const { data: roles } = useRoles();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isHome = pathname === "/";
+  const navigate = useNavigate();
+  const homeMatch = useMatch({ from: "/", shouldThrow: false });
+  const isHome = Boolean(homeMatch);
   const spaceTarget = roles && roles.length > 0 ? homeForRoles(roles) : "/espace";
+
+  function openSpace() {
+    setOpen(false);
+    navigate({ to: spaceTarget });
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
@@ -52,10 +58,8 @@ export function Header() {
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
-            <Button asChild>
-              <Link to={spaceTarget}>
-                <LayoutDashboard /> {t("nav.space")}
-              </Link>
+            <Button type="button" onClick={openSpace}>
+              <LayoutDashboard /> {t("nav.space")}
             </Button>
           ) : (
             <>
@@ -99,10 +103,8 @@ export function Header() {
           </a>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {user ? (
-              <Button asChild className="col-span-2" onClick={() => setOpen(false)}>
-                <Link to={spaceTarget} onClick={() => setOpen(false)}>
-                  <LayoutDashboard /> {t("nav.space")}
-                </Link>
+              <Button type="button" className="col-span-2" onClick={openSpace}>
+                <LayoutDashboard /> {t("nav.space")}
               </Button>
             ) : (
               <>
