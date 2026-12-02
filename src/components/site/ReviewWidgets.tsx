@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, MessageSquarePlus, Star } from "lucide-react";
+import { ArrowRight, Loader2, MessageSquarePlus, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth, useRoles } from "@/lib/auth";
 import type { InstructorReview, SiteReview } from "@/lib/public.functions";
 
-function StarPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+function StarPicker({ value, onChange, dark = false }: { value: number; onChange: (n: number) => void; dark?: boolean }) {
   return (
     <div className="flex items-center gap-1" role="radiogroup" aria-label="Note sur 5">
       {[1, 2, 3, 4, 5].map((n) => (
@@ -22,12 +22,22 @@ function StarPicker({ value, onChange }: { value: number; onChange: (n: number) 
           aria-label={`${n} étoile${n > 1 ? "s" : ""}`}
           aria-checked={value === n}
           role="radio"
-          className="rounded p-1 transition hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="cursor-pointer p-1 transition hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A88A4E]"
         >
-          <Star className={`size-6 ${n <= value ? "fill-warning text-warning" : "text-muted-foreground/40"}`} />
+          <Star
+            className={`size-6 ${
+              n <= value
+                ? "fill-[#A88A4E] text-[#A88A4E]"
+                : dark
+                  ? "text-[#F2ECE1]/25"
+                  : "text-[#848078]/40"
+            }`}
+          />
         </button>
       ))}
-      <span className="ml-2 text-sm font-semibold">{value}/5</span>
+      <span className={`ml-2 font-mono text-xs font-bold uppercase ${dark ? "text-[#F2ECE1]" : "text-[#16130F]"}`}>
+        [ {value}/5 ]
+      </span>
     </div>
   );
 }
@@ -70,16 +80,24 @@ export function SiteReviewForm({ reviews }: { reviews: SiteReview[] }) {
 
   if (!user) {
     return (
-      <div className="mt-10 rounded-2xl border border-navy-foreground/15 bg-navy-foreground/5 p-6 text-center backdrop-blur">
-        <p className="font-semibold text-navy-foreground">Vous utilisez PermiConduit ?</p>
-        <p className="mt-1 text-sm text-navy-foreground/75">
-          Connectez-vous pour partager votre avis sur la plateforme.
-        </p>
-        <Button asChild variant="glass" className="mt-4">
-          <Link to="/auth">
-            <MessageSquarePlus /> Se connecter pour laisser un avis
-          </Link>
-        </Button>
+      <div className="mt-12 flex flex-col items-start justify-between gap-5 border border-[#F2ECE1]/14 bg-[#23201B] p-6 sm:flex-row sm:items-center md:p-8">
+        <div>
+          <p className="kao-mono text-[#A88A4E]">[ PARTAGER VOTRE EXPÉRIENCE ]</p>
+          <p className="mt-1.5 font-display text-xl font-extrabold uppercase tracking-[-0.02em] text-[#F2ECE1]">
+            Vous utilisez PermiConduit ?
+          </p>
+          <p className="mt-1 text-sm text-[#ACA79E]">
+            Connectez-vous pour partager votre avis sur la plateforme.
+          </p>
+        </div>
+        <Link
+          to="/auth"
+          className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 border border-[#A88A4E] bg-[#A88A4E] px-5 font-mono text-xs font-bold uppercase tracking-[0.09em] text-[#16130F] transition hover:bg-[#F2ECE1] hover:border-[#F2ECE1]"
+        >
+          <MessageSquarePlus className="size-4" />
+          Se connecter pour laisser un avis
+          <ArrowRight className="size-3.5" />
+        </Link>
       </div>
     );
   }
@@ -135,20 +153,21 @@ export function SiteReviewForm({ reviews }: { reviews: SiteReview[] }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="mx-auto mt-10 max-w-2xl rounded-2xl border border-navy-foreground/15 bg-navy-foreground/5 p-6 text-left backdrop-blur"
+      className="mx-auto mt-12 max-w-3xl border border-[#F2ECE1]/14 bg-[#23201B] p-6 text-left md:p-8"
     >
-      <h3 className="text-lg font-bold text-navy-foreground">
-        {existing ? "Modifier votre avis sur PermiConduit" : "Donner votre avis sur PermiConduit"}
-      </h3>
-      <div className="mt-4 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F2ECE1]/12 pb-5">
         <div>
-          <Label className="text-navy-foreground/90">Votre note</Label>
-          <div className="mt-1.5 text-navy-foreground">
-            <StarPicker value={rating} onChange={setRating} />
-          </div>
+          <p className="kao-mono text-[#A88A4E]">[ AVIS PLATEFORME ]</p>
+          <h3 className="mt-1 font-display text-xl font-extrabold uppercase tracking-[-0.02em] text-[#F2ECE1]">
+            {existing ? "Modifier votre avis sur PermiConduit" : "Donner votre avis sur PermiConduit"}
+          </h3>
         </div>
+        <StarPicker value={rating} onChange={setRating} dark />
+      </div>
+
+      <div className="mt-5 grid gap-4 sm:grid-cols-3">
         <div>
-          <Label htmlFor="site-review-city" className="text-navy-foreground/90">
+          <Label htmlFor="site-review-city" className="font-mono text-xs uppercase tracking-[0.07em] text-[#ACA79E]">
             Ville (optionnel)
           </Label>
           <Input
@@ -156,11 +175,11 @@ export function SiteReviewForm({ reviews }: { reviews: SiteReview[] }) {
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="Ex. Tunis, Ariana, Sfax…"
-            className="mt-1.5 border-navy-foreground/20 bg-navy-foreground/10 text-navy-foreground placeholder:text-navy-foreground/50"
+            className="mt-1.5 rounded-none border-[#F2ECE1]/20 bg-[#16130F] text-[#F2ECE1] placeholder:text-[#ACA79E]/60"
           />
         </div>
-        <div>
-          <Label htmlFor="site-review-comment" className="text-navy-foreground/90">
+        <div className="sm:col-span-2">
+          <Label htmlFor="site-review-comment" className="font-mono text-xs uppercase tracking-[0.07em] text-[#ACA79E]">
             Votre commentaire
           </Label>
           <Textarea
@@ -170,13 +189,20 @@ export function SiteReviewForm({ reviews }: { reviews: SiteReview[] }) {
             rows={3}
             required
             placeholder="Partagez votre expérience avec PermiConduit…"
-            className="mt-1.5 border-navy-foreground/20 bg-navy-foreground/10 text-navy-foreground placeholder:text-navy-foreground/50"
+            className="mt-1.5 rounded-none border-[#F2ECE1]/20 bg-[#16130F] text-[#F2ECE1] placeholder:text-[#ACA79E]/60"
           />
         </div>
-        <Button type="submit" variant="brand" disabled={saving}>
-          {saving ? <Loader2 className="animate-spin" /> : <MessageSquarePlus />}
+      </div>
+
+      <div className="mt-5 flex justify-end">
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 border border-[#A88A4E] bg-[#A88A4E] px-6 font-mono text-xs font-bold uppercase tracking-[0.09em] text-[#16130F] transition hover:border-[#F2ECE1] hover:bg-[#F2ECE1] disabled:opacity-50"
+        >
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <MessageSquarePlus className="size-4" />}
           {existing ? "Mettre à jour mon avis" : "Publier mon avis"}
-        </Button>
+        </button>
       </div>
     </form>
   );
@@ -291,23 +317,23 @@ export function InstructorReviewsSection({
               {Array.from({ length: 5 }).map((_, idx) => (
                 <Star
                   key={idx}
-                  className={`size-4 ${idx < Math.round(avg) ? "fill-warning text-warning" : "text-muted-foreground/30"}`}
+                  className={`size-4 ${idx < Math.round(avg) ? "fill-[#A88A4E] text-[#A88A4E]" : "text-[#848078]/35"}`}
                 />
               ))}
             </div>
-            <span className="font-semibold text-primary">{avg.toFixed(1)}/5</span>
-            <span className="text-sm text-muted-foreground">
+            <span className="font-mono text-sm font-bold text-[#16130F]">{avg.toFixed(1)}/5</span>
+            <span className="font-mono text-xs uppercase text-[#54504A]">
               ({reviews.length} avis)
             </span>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Aucun avis pour le moment.</p>
+          <p className="text-sm text-[#54504A]">Aucun avis pour le moment.</p>
         )}
       </div>
 
       {canReview ? (
-        <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-border bg-secondary/40 p-4">
-          <p className="text-sm font-semibold text-primary">
+        <form onSubmit={onSubmit} className="space-y-4 border border-[#16130F]/14 bg-[#E4D8C6]/45 p-5">
+          <p className="font-display text-base font-extrabold uppercase text-[#16130F]">
             {existing ? "Modifier votre avis sur ce moniteur" : "Laisser un avis sur votre moniteur"}
           </p>
           <div>
@@ -325,7 +351,7 @@ export function InstructorReviewsSection({
               rows={3}
               required
               placeholder="Comment se passe votre formation avec ce moniteur ?"
-              className="mt-1 bg-card"
+              className="mt-1 bg-[#FAF6EE]"
             />
           </div>
           <Button type="submit" disabled={saving}>
@@ -334,7 +360,7 @@ export function InstructorReviewsSection({
           </Button>
         </form>
       ) : (
-        <p className="rounded-xl border border-dashed border-border bg-secondary/30 px-4 py-3 text-xs text-muted-foreground">
+        <p className="border border-dashed border-[#16130F]/20 bg-[#E4D8C6]/40 px-4 py-3 font-mono text-xs text-[#54504A]">
           {user
             ? "Seuls les élèves inscrits auprès de ce moniteur peuvent publier un avis."
             : "Seuls les élèves de ce moniteur peuvent publier un avis. Connectez-vous si vous êtes son élève."}
@@ -344,11 +370,11 @@ export function InstructorReviewsSection({
       {reviews.length > 0 && (
         <ul className="space-y-4">
           {reviews.map((r) => (
-            <li key={r.id} className="rounded-xl border border-border bg-card p-4">
+            <li key={r.id} className="border border-[#16130F]/12 bg-[#FAF6EE] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-primary">{r.author_name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="font-mono text-xs font-bold uppercase text-[#6E5A35]">{r.author_name}</p>
+                  <p className="font-mono text-[11px] text-[#54504A]">
                     {new Date(r.created_at).toLocaleDateString("fr-TN", {
                       day: "numeric",
                       month: "long",
@@ -360,12 +386,12 @@ export function InstructorReviewsSection({
                   {Array.from({ length: 5 }).map((_, idx) => (
                     <Star
                       key={idx}
-                      className={`size-4 ${idx < r.rating ? "fill-warning text-warning" : "text-muted-foreground/30"}`}
+                      className={`size-3.5 ${idx < r.rating ? "fill-[#A88A4E] text-[#A88A4E]" : "text-[#848078]/35"}`}
                     />
                   ))}
                 </div>
               </div>
-              <p className="mt-2.5 whitespace-pre-line text-sm text-foreground/85">{r.comment}</p>
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#23201B]">« {r.comment} »</p>
             </li>
           ))}
         </ul>

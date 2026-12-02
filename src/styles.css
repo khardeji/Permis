@@ -5,21 +5,37 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * PermiConduit design system — navy primary, turquoise accent, airy greys.
- * All colors are oklch tokens; components only use semantic classes.
+ * PermiConduit design system — OVELLE luxury editorial atelier palette
+ * (Warm Linen #F2ECE1, Sandstone #E4D8C6, Obsidian Espresso #16130F,
+ *  Charcoal #23201B, Brass #A88A4E, Bronze #6E5A35).
  */
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  /* Exact OVELLE Luxury Atelier Tokens */
+  --color-kao-bg: #F2ECE1;
+  --color-kao-cream: #FAF6EE;
+  --color-kao-card: #E4D8C6;
+  --color-kao-ink: #16130F;
+  --color-kao-charcoal: #23201B;
+  --color-kao-brass: #A88A4E;
+  --color-kao-bronze: #6E5A35;
+  --color-kao-ethos-accent: #927845;
+  --color-kao-ethos-dim: #848078;
+  --color-kao-muted: #54504A;
+  --color-kao-stone: #ACA79E;
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -88,105 +104,129 @@
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 0.25rem;
 
-  --navy: oklch(0.27 0.075 262);
-  --navy-foreground: oklch(0.98 0.005 250);
+  /* OVELLE raw tokens */
+  --kao-bg: #F2ECE1;
+  --kao-cream: #FAF6EE;
+  --kao-card: #E4D8C6;
+  --kao-ink: #16130F;
+  --kao-charcoal: #23201B;
+  --kao-brass: #A88A4E;
+  --kao-bronze: #6E5A35;
+  --kao-ethos-accent: #927845;
+  --kao-ethos-dim: #848078;
+  --kao-muted: #54504A;
+  --kao-stone: #ACA79E;
+  --kao-border: rgba(22, 19, 15, 0.12);
+  --kao-border-dark: rgba(242, 236, 225, 0.12);
+  --kao-font-display: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
+  --kao-font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --kao-font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --background: oklch(0.99 0.003 250);
-  --foreground: oklch(0.22 0.04 262);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.04 262);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.04 262);
+  /* Semantic tokens mapped to Samer / OVELLE palette */
+  --navy: #16130F;
+  --navy-foreground: #F2ECE1;
 
-  --primary: oklch(0.3 0.09 262);
-  --primary-foreground: oklch(0.98 0.005 250);
-  --primary-soft: oklch(0.95 0.02 258);
+  --background: #F2ECE1;
+  --foreground: #16130F;
+  --card: #FAF6EE;
+  --card-foreground: #16130F;
+  --popover: #FAF6EE;
+  --popover-foreground: #16130F;
 
-  --brand: oklch(0.7 0.13 195);
-  --brand-foreground: oklch(0.22 0.05 230);
-  --brand-soft: oklch(0.95 0.04 195);
+  --primary: #16130F;
+  --primary-foreground: #F2ECE1;
+  --primary-soft: #E4D8C6;
 
-  --secondary: oklch(0.965 0.008 250);
-  --secondary-foreground: oklch(0.27 0.075 262);
-  --muted: oklch(0.965 0.008 250);
-  --muted-foreground: oklch(0.52 0.03 258);
-  --accent: oklch(0.95 0.03 200);
-  --accent-foreground: oklch(0.27 0.075 262);
+  --brand: #A88A4E;
+  --brand-foreground: #16130F;
+  --brand-soft: #EAE0CF;
 
-  --success: oklch(0.62 0.14 155);
-  --success-foreground: oklch(0.99 0.01 155);
-  --success-soft: oklch(0.95 0.04 155);
-  --warning: oklch(0.76 0.15 70);
-  --warning-foreground: oklch(0.3 0.06 60);
-  --warning-soft: oklch(0.96 0.05 80);
-  --destructive: oklch(0.6 0.21 25);
-  --destructive-foreground: oklch(0.99 0.005 25);
-  --destructive-soft: oklch(0.96 0.03 25);
-  --whatsapp: oklch(0.68 0.16 150);
-  --whatsapp-foreground: oklch(0.99 0.01 150);
+  --secondary: #E4D8C6;
+  --secondary-foreground: #16130F;
+  --muted: #E4D8C6;
+  --muted-foreground: #54504A;
+  --accent: #EAE0CF;
+  --accent-foreground: #6E5A35;
 
-  --border: oklch(0.92 0.01 255);
-  --input: oklch(0.9 0.012 255);
-  --ring: oklch(0.7 0.13 195);
+  --success: #3F6A4A;
+  --success-foreground: #FAF6EE;
+  --success-soft: #E5EFE7;
+  --warning: #A88A4E;
+  --warning-foreground: #23201B;
+  --warning-soft: #EFE6D4;
+  --destructive: #A63A2B;
+  --destructive-foreground: #FAF6EE;
+  --destructive-soft: #F7E5E2;
+  --whatsapp: #2E7D4F;
+  --whatsapp-foreground: #FAF6EE;
 
-  --chart-1: oklch(0.3 0.09 262);
-  --chart-2: oklch(0.7 0.13 195);
-  --chart-3: oklch(0.62 0.14 155);
-  --chart-4: oklch(0.76 0.15 70);
-  --chart-5: oklch(0.6 0.16 250);
+  --border: rgba(22, 19, 15, 0.14);
+  --input: rgba(22, 19, 15, 0.22);
+  --ring: #A88A4E;
 
-  --sidebar: oklch(0.25 0.07 262);
-  --sidebar-foreground: oklch(0.88 0.02 255);
-  --sidebar-primary: oklch(0.7 0.13 195);
-  --sidebar-primary-foreground: oklch(0.2 0.05 240);
-  --sidebar-accent: oklch(0.31 0.075 262);
-  --sidebar-accent-foreground: oklch(0.98 0.005 250);
-  --sidebar-border: oklch(0.33 0.06 262);
-  --sidebar-ring: oklch(0.7 0.13 195);
+  --chart-1: #16130F;
+  --chart-2: #A88A4E;
+  --chart-3: #6E5A35;
+  --chart-4: #54504A;
+  --chart-5: #ACA79E;
 
-  --gradient-hero: radial-gradient(1200px 500px at 85% -10%, oklch(0.93 0.05 195 / 0.9), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, oklch(0.94 0.03 258), transparent 60%),
-    linear-gradient(180deg, oklch(0.99 0.004 250), oklch(0.985 0.006 250));
-  --gradient-navy: linear-gradient(135deg, oklch(0.25 0.075 262), oklch(0.33 0.1 255) 60%, oklch(0.42 0.11 220));
-  --gradient-brand: linear-gradient(135deg, oklch(0.3 0.09 262), oklch(0.55 0.13 220) 55%, oklch(0.7 0.13 195));
+  --sidebar: #16130F;
+  --sidebar-foreground: #ACA79E;
+  --sidebar-primary: #A88A4E;
+  --sidebar-primary-foreground: #16130F;
+  --sidebar-accent: #23201B;
+  --sidebar-accent-foreground: #F2ECE1;
+  --sidebar-border: rgba(242, 236, 225, 0.12);
+  --sidebar-ring: #A88A4E;
 
-  --shadow-soft: 0 1px 2px oklch(0.27 0.075 262 / 0.05), 0 4px 14px -6px oklch(0.27 0.075 262 / 0.1);
-  --shadow-card: 0 1px 2px oklch(0.27 0.075 262 / 0.05), 0 12px 32px -14px oklch(0.27 0.075 262 / 0.22);
-  --shadow-elevated: 0 30px 70px -28px oklch(0.27 0.075 262 / 0.4);
-  --shadow-glow: 0 10px 30px -10px oklch(0.7 0.13 195 / 0.55);
+  --gradient-hero: linear-gradient(180deg, #F2ECE1 0%, #EFE8DB 100%);
+  --gradient-navy: linear-gradient(160deg, #16130F 0%, #23201B 65%, #16130F 100%);
+  --gradient-brand: linear-gradient(135deg, #16130F 0%, #23201B 60%, #3A3022 100%);
+
+  --shadow-soft: 0 1px 2px rgba(22, 19, 15, 0.04), 0 8px 26px -12px rgba(22, 19, 15, 0.12);
+  --shadow-card: 0 2px 8px rgba(22, 19, 15, 0.06), 0 16px 40px -16px rgba(22, 19, 15, 0.18);
+  --shadow-elevated: 0 2px 6px rgba(22, 19, 15, 0.07), 0 28px 64px -20px rgba(22, 19, 15, 0.28);
+  --shadow-glow: 0 10px 30px -12px rgba(168, 138, 78, 0.45);
 }
 
 .dark {
-  --background: oklch(0.18 0.03 262);
-  --foreground: oklch(0.96 0.005 250);
-  --card: oklch(0.22 0.04 262);
-  --card-foreground: oklch(0.96 0.005 250);
-  --popover: oklch(0.22 0.04 262);
-  --popover-foreground: oklch(0.96 0.005 250);
-  --primary: oklch(0.7 0.13 195);
-  --primary-foreground: oklch(0.2 0.05 240);
-  --secondary: oklch(0.28 0.04 262);
-  --secondary-foreground: oklch(0.96 0.005 250);
-  --muted: oklch(0.28 0.04 262);
-  --muted-foreground: oklch(0.72 0.03 255);
-  --accent: oklch(0.3 0.05 230);
-  --accent-foreground: oklch(0.96 0.005 250);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --background: #16130F;
+  --foreground: #F2ECE1;
+  --card: #23201B;
+  --card-foreground: #F2ECE1;
+  --popover: #23201B;
+  --popover-foreground: #F2ECE1;
+  --primary: #A88A4E;
+  --primary-foreground: #16130F;
+  --secondary: #2B2721;
+  --secondary-foreground: #F2ECE1;
+  --muted: #2B2721;
+  --muted-foreground: #ACA79E;
+  --accent: #332E27;
+  --accent-foreground: #F2ECE1;
+  --border: rgba(242, 236, 225, 0.12);
+  --input: rgba(242, 236, 225, 0.2);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
+  html {
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  body {
+    background-color: var(--kao-bg);
+    color: var(--kao-ink);
+    font-family: var(--kao-font-sans);
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--kao-font-display);
+    letter-spacing: -0.025em;
+  }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -196,26 +236,388 @@
     -moz-appearance: textfield;
     appearance: textfield;
   }
+  :focus-visible {
+    outline: 2px solid #A88A4E;
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
+   OVELLE / SAMER EDITORIAL FILM GRAIN & TYPOGRAPHY SYSTEM
+   ========================================================================== */
+.kao-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.036;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.kao-mono {
+  font-family: var(--kao-font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.kao-display {
+  font-family: var(--kao-font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.94;
+}
+
+.kao-eyebrow {
+  font-family: var(--kao-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kao-bronze);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.kao-h2 {
+  font-family: var(--kao-font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 4.8vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--kao-ink);
+}
+
+/* ==========================================================================
+   OVELLE STICKY FROSTED LINEN HEADER
+   ========================================================================== */
+.kao-header {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  height: 80px;
+  width: 100%;
+  background: rgba(242, 236, 225, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(22, 19, 15, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 3.5vw, 52px);
+  transition: background-color 0.25s ease;
+}
+
+.kao-nav-link {
+  font-family: var(--kao-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--kao-ink);
+  opacity: 0.88;
+  position: relative;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.kao-nav-link:hover,
+.kao-nav-link.active {
+  opacity: 1;
+  color: var(--kao-bronze);
+}
+
+.kao-nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 2px;
+  background: var(--kao-bronze);
+}
+
+.kao-bag-btn {
+  background: transparent;
+  border: 1.5px solid var(--kao-ink);
+  color: var(--kao-ink);
+  font-family: var(--kao-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease;
+  white-space: nowrap;
+}
+
+.kao-bag-btn:hover {
+  background: var(--kao-ink);
+  color: var(--kao-bg);
+}
+
+.kao-solid-btn {
+  background: var(--kao-ink);
+  color: var(--kao-bg);
+  border: 1px solid var(--kao-ink);
+  font-family: var(--kao-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 13px 24px;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.kao-solid-btn:hover {
+  background: var(--kao-bronze);
+  border-color: var(--kao-bronze);
+  color: #fff;
+}
+
+.kao-outline-btn {
+  background: transparent;
+  color: var(--kao-ink);
+  border: 1px solid rgba(22, 19, 15, 0.3);
+  font-family: var(--kao-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 11px 20px;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+}
+
+.kao-outline-btn:hover {
+  border-color: var(--kao-ink);
+  background: var(--kao-ink);
+  color: var(--kao-bg);
+}
+
+/* ==========================================================================
+   CADENZA / ARPEGGIO SCROLL-DRIVEN HERO RUNWAY (PAGE 1)
+   ========================================================================== */
+.cadenza-hero-runway {
+  position: relative;
+  width: 100%;
+  height: 138vh;
+  background-color: #16130F;
+  box-sizing: border-box;
+}
+
+.cadenza-hero-stage {
+  position: sticky;
+  top: 80px;
+  left: 0;
+  width: 100%;
+  height: calc(100vh - 80px);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background-color: #16130F;
+}
+
+.cadenza-crosshairs-overlay {
+  position: absolute;
+  inset: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 clamp(1.25rem, 3vw, 2.75rem);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.25s ease;
+}
+
+.cadenza-crosshair-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(24px, 4vh, 48px) 0 clamp(24px, 4vh, 48px);
+  color: rgba(242, 236, 225, 0.28);
+  font-family: var(--kao-font-mono);
+  font-size: 1rem;
+  font-weight: 400;
+  user-select: none;
+}
+
+.cadenza-hero-card {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(2rem, 5vh, 4rem) clamp(1.25rem, 4vw, 4rem) clamp(0.75rem, 2vh, 1.5rem);
+  box-shadow: 0 36px 100px rgba(0, 0, 0, 0.88);
+  transition: width 0.08s linear, height 0.08s linear, border-radius 0.08s linear, margin-top 0.08s linear;
+  z-index: 2;
+  background-color: #16130F;
+}
+
+.cadenza-hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(108deg, rgba(14, 12, 9, 0.88) 0%, rgba(22, 19, 15, 0.56) 48%, rgba(14, 12, 9, 0.74) 100%),
+    linear-gradient(180deg, rgba(14, 12, 9, 0.35) 0%, transparent 32%, rgba(14, 12, 9, 0.88) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cadenza-scope-ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #A88A4E;
+  flex-shrink: 0;
+  display: inline-block;
+  box-shadow: 0 0 10px rgba(168, 138, 78, 0.55);
+}
+
+.cadenza-agency-dot {
+  color: #A88A4E;
+  font-size: 1.5rem;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+  filter: drop-shadow(0 0 8px rgba(168, 138, 78, 0.75));
+}
+
+.cadenza-agency-serif {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.06;
+  color: #F2ECE1;
+  letter-spacing: -0.02em;
+}
+
+.cadenza-giant-wordmark {
+  font-family: var(--kao-font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  background: linear-gradient(180deg, #E8CA82 0%, #C4A056 58%, #9B7B3C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 16px 36px rgba(168, 138, 78, 0.28));
+  user-select: none;
+}
+
+.cadenza-glowing-dot {
+  position: absolute;
+  bottom: 11%;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background-color: #A88A4E;
+  box-shadow: 0 0 22px 5px rgba(168, 138, 78, 0.85);
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+@media (max-width: 768px) {
+  .cadenza-hero-runway {
+    height: auto;
+    min-height: calc(100svh - 80px);
+  }
+
+  .cadenza-hero-stage {
+    position: relative;
+    top: 0;
+    height: auto;
+    min-height: calc(100svh - 80px);
+  }
+
+  .cadenza-hero-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: calc(100svh - 80px);
+    border-radius: 0 !important;
+    margin-top: 0 !important;
+    padding: 2rem 1.25rem 1.5rem;
+  }
+
+  .cadenza-crosshairs-overlay {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   OVELLE INTERACTIVE DARK ROWS
+   ========================================================================== */
+.kao-col-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 24px;
+  border-top: 1px solid var(--kao-border-dark);
+  padding: 28px 0;
+  transition: padding-left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kao-col-row:last-child {
+  border-bottom: 1px solid var(--kao-border-dark);
+}
+
+.kao-col-row:hover {
+  padding-left: 14px;
+}
+
+@media (max-width: 768px) {
+  .kao-col-row {
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+  }
 }
 
 @utility bg-hero { background: var(--gradient-hero); }
 @utility bg-navy-gradient { background: var(--gradient-navy); }
 @utility bg-brand-gradient { background: var(--gradient-brand); }
 @utility text-brand-gradient {
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #6E5A35;
 }
 @utility container-page {
   width: 100%;
-  max-width: 76rem;
+  max-width: 82rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
-  @media (width >= 768px) { padding-inline: 2rem; }
+  @media (width >= 768px) { padding-inline: 2.5rem; }
 }
 @utility bg-grid {
-  background-image: linear-gradient(oklch(0.27 0.075 262 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(0.27 0.075 262 / 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-image: linear-gradient(rgba(22, 19, 15, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 19, 15, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
 }

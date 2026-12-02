@@ -25,11 +25,27 @@ export const FAQ = [
 
 export function Faq() {
   return (
-    <Accordion type="single" collapsible className="divide-y divide-border rounded-2xl border border-border bg-card px-6 shadow-soft">
+    <Accordion
+      type="single"
+      collapsible
+      defaultValue="f0"
+      className="divide-y divide-[#16130F]/12 border-y border-[#16130F]/12"
+    >
       {FAQ.map((f, i) => (
         <AccordionItem key={i} value={`f${i}`} className="border-0">
-          <AccordionTrigger className="py-5 text-left text-base font-semibold text-primary hover:no-underline">{f.q}</AccordionTrigger>
-          <AccordionContent className="pb-5 text-muted-foreground">{f.a}</AccordionContent>
+          <AccordionTrigger className="group py-5 text-left hover:no-underline [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-[#6E5A35]">
+            <span className="flex items-baseline gap-4 pr-4">
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#6E5A35]">
+                0{i + 1}
+              </span>
+              <span className="font-display text-base font-bold uppercase tracking-[-0.015em] text-[#16130F] transition-colors group-hover:text-[#6E5A35] sm:text-lg">
+                {f.q}
+              </span>
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pb-6 pl-9 pr-4 text-sm leading-relaxed text-[#54504A] sm:text-[15px]">
+            {f.a}
+          </AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
