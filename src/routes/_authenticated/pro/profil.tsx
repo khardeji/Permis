@@ -213,7 +213,7 @@ function ProfilePage() {
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="services">Services (séparés par des virgules)</Label>
-              <Input id="services" name="services" defaultValue={instructor.services.join(", ")} placeholder={SERVICE_SUGGESTIONS.join(", ")} className="h-11" />
+              <Input id="services" name="services" defaultValue={Array.isArray(instructor.services) ? instructor.services.join(", ") : ""} placeholder={SERVICE_SUGGESTIONS.join(", ")} className="h-11" />
             </div>
             <label className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5 sm:col-span-2">
               <span className="text-sm font-medium text-primary">J'accepte de nouveaux élèves</span>

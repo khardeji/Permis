@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS public.instructors (
   price_per_hour numeric,
   rating numeric NOT NULL DEFAULT 0,
   services text[] NOT NULL DEFAULT '{}',
-  availability jsonb NOT NULL DEFAULT '{}'::jsonb,
+  availability jsonb NOT NULL DEFAULT '[]'::jsonb,
   accepting_students boolean NOT NULL DEFAULT true,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'suspended')),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -415,11 +415,12 @@ BEGIN
     VALUES (NEW.id, 'instructor')
     ON CONFLICT (user_id, role) DO NOTHING;
 
-    v_first := split_part(v_full_name, ' ', 1);
-    v_last := nullif(trim(substring(v_full_name FROM length(v_first) + 1)), '');
-    IF v_last IS NULL THEN
-      v_last := v_first;
-    END IF;
+    v_first := coalesce(nullif(trim(meta->>'first_name'), ''), split_part(v_full_name, ' ', 1));
+    v_last := coalesce(
+      nullif(trim(meta->>'last_name'), ''),
+      nullif(trim(substring(v_full_name FROM length(v_first) + 1)), ''),
+      ''
+    );
 
     INSERT INTO public.instructors (user_id, first_name, last_name, slug, city, phone, email, status)
     VALUES (

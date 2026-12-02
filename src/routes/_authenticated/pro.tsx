@@ -5,6 +5,7 @@ import { Bell, CalendarDays, ClipboardList, LayoutDashboard, UserRound, Users, W
 import { DashboardShell, type NavItem } from "@/components/dashboard/DashboardShell";
 import { requireRole, useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { formatInstructorName } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/pro")({
   beforeLoad: () => requireRole("instructor"),
@@ -56,7 +57,7 @@ function ProLayout() {
     { to: "/pro/profil", label: "Mon profil", icon: UserRound },
   ];
 
-  const name = instructor ? `${instructor.first_name} ${instructor.last_name}` : (user?.email ?? "Moniteur");
+  const name = instructor ? formatInstructorName(instructor.first_name, instructor.last_name) : (user?.email ?? "Moniteur");
 
   return (
     <DashboardShell

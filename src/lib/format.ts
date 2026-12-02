@@ -32,6 +32,14 @@ export function initials(name: string) {
     .join("");
 }
 
+export function formatInstructorName(first?: string | null, last?: string | null) {
+  const f = (first ?? "").trim();
+  const l = (last ?? "").trim();
+  if (!f) return l;
+  if (!l || f.toLowerCase() === l.toLowerCase()) return f;
+  return `${f} ${l}`;
+}
+
 export function waLink(phone: string | null | undefined, text?: string) {
   const digits = (phone ?? "").replace(/[^\d]/g, "");
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

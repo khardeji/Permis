@@ -12,13 +12,13 @@ import { InstructorAvatar } from "@/components/site/InstructorCard";
 import { EnrollButton } from "@/components/site/EnrollButton";
 import { ReportButton } from "@/components/site/ReportButton";
 import { instructorQuery } from "@/lib/public-queries";
-import { formatDT, telLink, waLink } from "@/lib/format";
+import { formatDT, formatInstructorName, telLink, waLink } from "@/lib/format";
 
 export const Route = createFileRoute("/moniteur/$slug")({
   loader: async ({ context, params }) => {
     const data = await context.queryClient.ensureQueryData(instructorQuery(params.slug));
     if (!data) throw notFound();
-    return { name: `${data.instructor.first_name} ${data.instructor.last_name}`.trim(), city: data.instructor.city, bio: data.instructor.short_bio, cover: data.instructor.cover_url };
+    return { name: formatInstructorName(data.instructor.first_name, data.instructor.last_name), city: data.instructor.city, bio: data.instructor.short_bio, cover: data.instructor.cover_url };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Moniteur introuvable — PermiConduit" }, { name: "robots", content: "noindex" }] };
@@ -56,7 +56,9 @@ function InstructorPage() {
   const { data } = useSuspenseQuery(instructorQuery(slug));
   if (!data) return null;
   const { instructor: i, gallery, reviews } = data;
-  const name = `${i.first_name} ${i.last_name}`.trim();
+  const name = formatInstructorName(i.first_name, i.last_name);
+  const services = Array.isArray(i.services) ? i.services : [];
+  const availability = Array.isArray(i.availability) ? i.availability : [];
   const wa = i.whatsapp || i.phone;
 
   return (
@@ -119,9 +121,9 @@ function InstructorPage() {
               <p className="whitespace-pre-line leading-relaxed text-foreground/85">{i.bio || i.short_bio || "Aucune présentation renseignée pour le moment."}</p>
             </Card>
             <Card title="Services proposés">
-              {i.services.length > 0 ? (
+              {services.length > 0 ? (
                 <ul className="grid gap-3 sm:grid-cols-2">
-                  {i.services.map((s) => (
+                  {services.map((s) => (
                     <li key={s} className="flex items-center gap-3 rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm font-medium text-primary">
                       <CheckCircle2 className="size-5 text-brand" /> {s}
                     </li>
@@ -173,8 +175,8 @@ function InstructorPage() {
             </Card>
             <Card title="Horaires de disponibilité">
               <ul className="divide-y divide-border text-sm">
-                {i.availability.length === 0 && <li className="py-3 text-muted-foreground">Horaires non renseignés.</li>}
-                {i.availability.map((a) => (
+                {availability.length === 0 && <li className="py-3 text-muted-foreground">Horaires non renseignés.</li>}
+                {availability.map((a) => (
                   <li key={a.day} className="flex items-center justify-between py-2.5">
                     <span className="font-medium text-primary">{a.day}</span>
                     <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Clock className="size-3.5" /> {a.hours}</span>

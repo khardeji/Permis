@@ -7,7 +7,7 @@ import { EmptyState, PageHeader, Panel } from "@/components/dashboard/DashboardS
 import { InstructorReviewsSection } from "@/components/site/ReviewWidgets";
 import { supabase } from "@/integrations/supabase/client";
 import type { InstructorReview } from "@/lib/public.functions";
-import { formatDT, initials, telLink, waLink } from "@/lib/format";
+import { formatDT, formatInstructorName, initials, telLink, waLink } from "@/lib/format";
 import { useMyStudent } from "../eleve";
 import { useMyTraining } from "./index";
 
@@ -51,7 +51,7 @@ function MyInstructor() {
     );
   }
 
-  const name = `${instructor.first_name} ${instructor.last_name}`;
+  const name = formatInstructorName(instructor.first_name, instructor.last_name);
 
   return (
     <>

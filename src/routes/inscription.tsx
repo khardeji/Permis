@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AuthShell } from "@/components/site/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
+import { registerAccount } from "@/lib/auth.functions";
+import { formatInstructorName } from "@/lib/format";
 import { instructorsQuery } from "@/lib/public-queries";
 import { CITIES } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -38,7 +40,8 @@ export const Route = createFileRoute("/inscription")({
 });
 
 const schema = z.object({
-  full_name: z.string().trim().min(3, "Indiquez votre nom et prénom").max(120),
+  first_name: z.string().trim().min(2, "Indiquez votre prénom").max(60),
+  last_name: z.string().trim().min(2, "Indiquez votre nom").max(60),
   phone: z.string().trim().min(8, "Téléphone invalide").max(30),
   email: z.string().trim().email("Email invalide").max(255),
   password: z.string().min(8, "Mot de passe : 8 caractères minimum").max(72),
@@ -63,38 +66,44 @@ function Signup() {
       return;
     }
     setBusy(true);
-    const { data, error } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: {
-        emailRedirectTo: window.location.origin,
+    try {
+      const res = await registerAccount({
         data: {
-          full_name: parsed.data.full_name,
+          first_name: parsed.data.first_name,
+          last_name: parsed.data.last_name,
           phone: parsed.data.phone,
           city: parsed.data.city,
+          email: parsed.data.email,
+          password: parsed.data.password,
           account_type: type === "moniteur" ? "instructor" : "student",
           desired_instructor_id: type === "eleve" && desired !== "none" ? desired : "",
         },
-      },
-    });
-    setBusy(false);
-    if (error) {
-      toast.error("Inscription impossible", {
-        description: error.message.includes("registered") ? "Un compte existe déjà avec cet email." : error.message,
       });
-      return;
+      if (!res.ok) {
+        setBusy(false);
+        toast.error("Inscription impossible", { description: res.error });
+        return;
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
+      setBusy(false);
+      if (signInError) {
+        toast.success("Compte créé !", { description: "Vous pouvez maintenant vous connecter." });
+        navigate({ to: "/auth", search: { email: parsed.data.email }, replace: true });
+        return;
+      }
+
+      toast.success("Compte créé !", { description: "Bienvenue sur PermiConduit." });
+      navigate({ to: "/espace", replace: true });
+    } catch (err) {
+      setBusy(false);
+      toast.error("Inscription impossible", {
+        description: err instanceof Error ? err.message : "Une erreur est survenue.",
+      });
     }
-    if (data.session) {
-      await supabase.auth.signOut();
-    }
-    toast.success("Compte créé !", {
-      description: "Vérifiez votre boîte mail pour confirmer votre adresse puis connectez-vous.",
-    });
-    navigate({
-      to: "/auth",
-      search: { checkEmail: true, email: parsed.data.email },
-      replace: true,
-    });
   }
 
   return (
@@ -122,7 +131,8 @@ function Signup() {
       </div>
 
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-        <F label="Nom et prénom" name="full_name" autoComplete="name" className="sm:col-span-2" />
+        <F label="Prénom" name="first_name" autoComplete="given-name" />
+        <F label="Nom" name="last_name" autoComplete="family-name" />
         <F label="Téléphone" name="phone" type="tel" autoComplete="tel" placeholder="+216 …" />
         <div className="space-y-2">
           <Label>Ville</Label>
@@ -144,7 +154,7 @@ function Signup() {
               <SelectContent>
                 <SelectItem value="none">Je choisirai plus tard</SelectItem>
                 {instructors.filter((i) => !isDemoInstructor(i.id) && (i.accepting_students || i.id === desired)).map((i) => (
-                  <SelectItem key={i.id} value={i.id}>{i.first_name} {i.last_name} — {i.city}</SelectItem>
+                  <SelectItem key={i.id} value={i.id}>{formatInstructorName(i.first_name, i.last_name)} — {i.city}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

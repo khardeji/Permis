@@ -1,8 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, MailCheck } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,6 @@ import { useAuth, safeRedirect, REMEMBER_EMAIL_KEY, SESSION_ONLY_KEY, ACTIVE_SES
 type AuthSearch = {
   redirect?: string;
   mode?: "forgot";
-  checkEmail?: boolean;
   email?: string;
 };
 
@@ -23,9 +21,6 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): AuthSearch => ({
     ...(typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {}),
     ...(s["mode"] === "forgot" ? { mode: "forgot" as const } : {}),
-    ...(s["checkEmail"] === true || s["checkEmail"] === "true" || s["checkEmail"] === "1"
-      ? { checkEmail: true }
-      : {}),
     ...(typeof s["email"] === "string" && s["email"] ? { email: s["email"] } : {}),
   }),
   head: () => ({
@@ -87,11 +82,8 @@ function AuthPage() {
     });
     setBusy(false);
     if (error) {
-      const needsConfirm = error.message.toLowerCase().includes("confirm");
-      toast.error(needsConfirm ? "Email non confirmé" : "Identifiants incorrects", {
-        description: needsConfirm
-          ? "Veuillez vérifier votre boîte mail et cliquer sur le lien de confirmation."
-          : "Vérifiez votre email et votre mot de passe.",
+      toast.error("Identifiants incorrects", {
+        description: "Vérifiez votre email et votre mot de passe.",
       });
       return;
     }
@@ -146,16 +138,6 @@ function AuthPage() {
 
   return (
     <AuthShell title="Bon retour 👋" subtitle="Connectez-vous à votre espace PermiConduit.">
-      {search.checkEmail && (
-        <Alert className="mb-5 border-success/40 bg-success-soft text-primary">
-          <MailCheck className="size-4 text-success" />
-          <AlertTitle className="font-semibold text-primary">Vérifiez votre boîte mail</AlertTitle>
-          <AlertDescription className="text-foreground/85">
-            Votre compte a bien été créé. Ouvrez l'email de confirmation reçu
-            {search.email ? ` à ${search.email}` : ""} puis connectez-vous ci-dessous.
-          </AlertDescription>
-        </Alert>
-      )}
       <form onSubmit={login} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader, StatusBadge } from "@/components/dashboard/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDT, fmtDate } from "@/lib/format";
+import { formatDT, formatInstructorName, fmtDate } from "@/lib/format";
 import { dispatchPushEvent } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/moniteurs")({
@@ -84,7 +84,7 @@ function AdminInstructors() {
               {list.map((i) => (
                 <tr key={i.id} className="border-b border-border last:border-0 hover:bg-secondary/40">
                   <td className="px-5 py-3">
-                    <p className="font-semibold text-primary">{i.first_name} {i.last_name}</p>
+                    <p className="font-semibold text-primary">{formatInstructorName(i.first_name, i.last_name)}</p>
                     <p className="text-xs text-muted-foreground">Note : {Number(i.rating).toFixed(1)} / 5</p>
                   </td>
                   <td className="px-5 py-3 text-muted-foreground">{i.city}</td>

@@ -94,6 +94,29 @@ export type PublicStats = {
   avg_rating: number | null;
 };
 
+function normalizeInstructor(row: unknown): PublicInstructor {
+  const r = row as Record<string, unknown>;
+  const rawAvailability = r["availability"];
+  const availability = Array.isArray(rawAvailability)
+    ? rawAvailability.filter(
+        (item): item is { day: string; hours: string } =>
+          typeof item === "object" &&
+          item !== null &&
+          typeof (item as Record<string, unknown>)["day"] === "string" &&
+          typeof (item as Record<string, unknown>)["hours"] === "string",
+      )
+    : [];
+  const rawServices = r["services"];
+  const services = Array.isArray(rawServices)
+    ? rawServices.filter((s): s is string => typeof s === "string")
+    : [];
+  return {
+    ...(r as unknown as PublicInstructor),
+    availability,
+    services,
+  };
+}
+
 export const listPublicInstructors = createServerFn({ method: "GET" }).handler(async () => {
   const sb = publicClient();
   let { data, error } = await sb
@@ -111,7 +134,7 @@ export const listPublicInstructors = createServerFn({ method: "GET" }).handler(a
     error = fallback.error;
   }
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as PublicInstructor[];
+  return (data ?? []).map(normalizeInstructor);
 });
 
 export const getPublicInstructor = createServerFn({ method: "GET" })
@@ -152,7 +175,7 @@ export const getPublicInstructor = createServerFn({ method: "GET" })
     ]);
 
     return {
-      instructor: inst as unknown as PublicInstructor,
+      instructor: normalizeInstructor(inst),
       gallery: (gallery ?? []) as PublicGalleryPhoto[],
       reviews: (reviews ?? []) as InstructorReview[],
     };

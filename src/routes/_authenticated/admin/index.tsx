@@ -5,7 +5,7 @@ import { ArrowRight, ClipboardList, Flag, GraduationCap, Users, Wallet } from "l
 import { Button } from "@/components/ui/button";
 import { PageHeader, Panel, StatCard } from "@/components/dashboard/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDT, fmtRelative } from "@/lib/format";
+import { formatDT, formatInstructorName, fmtRelative } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => workspaceHead("Vue d'ensemble — Administration"),
@@ -71,7 +71,7 @@ function AdminHome() {
             <ul className="divide-y divide-border">
               {recent.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                  <p className="flex-1 font-medium text-primary">{i.first_name} {i.last_name}</p>
+                  <p className="flex-1 font-medium text-primary">{formatInstructorName(i.first_name, i.last_name)}</p>
                   <p className="text-sm text-muted-foreground">{i.city}</p>
                   <p className="text-sm text-muted-foreground">{fmtRelative(i.created_at)}</p>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${i.status === "active" ? "bg-success-soft text-success" : "bg-warning-soft text-warning-foreground"}`}>

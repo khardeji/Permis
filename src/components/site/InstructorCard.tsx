@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { MapPin, Star, Award, ArrowRight, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PublicInstructor } from "@/lib/public.functions";
-import { initials } from "@/lib/format";
+import { formatInstructorName, initials } from "@/lib/format";
 import { t } from "@/i18n";
 import { drivingCover } from "@/lib/driving-images";
 import { isDemoInstructor } from "@/lib/demo-instructors";
@@ -18,7 +18,7 @@ export function InstructorAvatar({ src, name, className = "size-16" }: { src?: s
 }
 
 export function InstructorCard({ i }: { i: PublicInstructor }) {
-  const name = `${i.first_name} ${i.last_name}`.trim();
+  const name = formatInstructorName(i.first_name, i.last_name);
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
