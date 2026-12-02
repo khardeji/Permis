@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, X, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
+import { BackButton } from "./BackButton";
 import { t } from "@/i18n";
-import { useAuth } from "@/lib/auth";
+import { homeForRoles, useAuth, useRoles } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -18,11 +19,18 @@ const NAV = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+  const { data: roles } = useRoles();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isHome = pathname === "/";
+  const spaceTarget = roles && roles.length > 0 ? homeForRoles(roles) : "/espace";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <div className="container-page flex h-16 items-center justify-between gap-6">
-        <Logo />
+      <div className="container-page flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          {!isHome && <BackButton fallbackTo="/" iconOnly />}
+          <Logo />
+        </div>
         <nav className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <Link
@@ -45,7 +53,7 @@ export function Header() {
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <Button asChild>
-              <Link to="/espace">
+              <Link to={spaceTarget}>
                 <LayoutDashboard /> {t("nav.space")}
               </Link>
             </Button>
@@ -91,16 +99,18 @@ export function Header() {
           </a>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {user ? (
-              <Button asChild className="col-span-2">
-                <Link to="/espace">{t("nav.space")}</Link>
+              <Button asChild className="col-span-2" onClick={() => setOpen(false)}>
+                <Link to={spaceTarget} onClick={() => setOpen(false)}>
+                  <LayoutDashboard /> {t("nav.space")}
+                </Link>
               </Button>
             ) : (
               <>
-                <Button asChild variant="outline">
-                  <Link to="/auth">{t("nav.login")}</Link>
+                <Button asChild variant="outline" onClick={() => setOpen(false)}>
+                  <Link to="/auth" onClick={() => setOpen(false)}>{t("nav.login")}</Link>
                 </Button>
-                <Button asChild variant="brand">
-                  <Link to="/inscription" search={{ type: "moniteur" }}>
+                <Button asChild variant="brand" onClick={() => setOpen(false)}>
+                  <Link to="/inscription" search={{ type: "moniteur" }} onClick={() => setOpen(false)}>
                     {t("cta.partner")}
                   </Link>
                 </Button>

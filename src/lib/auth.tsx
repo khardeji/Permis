@@ -71,11 +71,16 @@ export function homeForRoles(roles: Role[]): "/admin" | "/pro" | "/eleve" {
 
 /** Client-side gate used in role layouts' beforeLoad (data itself is protected by RLS). */
 export async function requireRole(role: Role) {
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) throw redirect({ to: "/auth" });
-  const roles = await fetchRoles(data.user.id);
+  const { data: sessionData } = await supabase.auth.getSession();
+  let user = sessionData.session?.user ?? null;
+  if (!user) {
+    const { data } = await supabase.auth.getUser();
+    user = data.user ?? null;
+  }
+  if (!user) throw redirect({ to: "/auth" });
+  const roles = await fetchRoles(user.id);
   if (!roles.includes(role)) throw redirect({ to: homeForRoles(roles) });
-  return { user: data.user, roles };
+  return { user, roles };
 }
 
 export function safeRedirect(path: string | undefined) {

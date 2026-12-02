@@ -1,13 +1,17 @@
 import type { ReactNode } from "react";
 import { Logo } from "./Logo";
+import { BackButton } from "./BackButton";
 import heroImg from "@/assets/hero-driving.jpg";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="flex flex-col px-6 py-8 sm:px-12">
-        <Logo />
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+        <div className="flex flex-col items-start gap-3">
+          <Logo />
+          <BackButton fallbackTo="/" label="Retour" />
+        </div>
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
           <h1 className="text-3xl font-bold text-primary">{title}</h1>
           {subtitle && <p className="mt-2 text-muted-foreground">{subtitle}</p>}
           <div className="mt-8">{children}</div>

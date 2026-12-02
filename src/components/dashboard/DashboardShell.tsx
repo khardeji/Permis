@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/site/Logo";
 import { NotificationsBell } from "./NotificationsBell";
 import { NotificationPermissionPrompt } from "./NotificationCenter";
+import { BackButton } from "@/components/site/BackButton";
 import { supabase } from "@/integrations/supabase/client";
 import { initials } from "@/lib/format";
 
@@ -96,7 +97,10 @@ export function DashboardShell({
       </Sheet>
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/85 px-4 backdrop-blur md:px-8">
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Menu"><Menu className="size-5" /></Button>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Menu"><Menu className="size-5" /></Button>
+            <BackButton fallbackTo="/" iconOnly />
+          </div>
           <div className="flex-1" />
           <NotificationsBell />
         </header>
