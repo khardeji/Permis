@@ -14,14 +14,41 @@ function getFirebaseApp(): FirebaseApp {
   return getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 }
 
-export async function isPushSupported(): Promise<boolean> {
+export function isIosDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return (
+    /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+export function isStandalonePwa(): boolean {
   if (typeof window === "undefined") return false;
-  if (!("Notification" in window) || !("serviceWorker" in navigator)) return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return (
+    nav.standalone === true ||
+    window.matchMedia?.("(display-mode: standalone)")?.matches === true
+  );
+}
+
+export function hasNativePushApis(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    "Notification" in window &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window
+  );
+}
+
+export async function isPushSupported(): Promise<boolean> {
+  if (!hasNativePushApis()) return false;
   try {
-    return await isSupported();
+    const firebaseOk = await isSupported();
+    if (firebaseOk) return true;
   } catch {
-    return false;
+    // Fallback for iOS 16.4+ standalone PWA where WebKit supports PushManager natively
   }
+  return isIosDevice() && isStandalonePwa() && hasNativePushApis();
 }
 
 export function detectDeviceLabel(): string {
@@ -49,8 +76,14 @@ export function detectDeviceLabel(): string {
 }
 
 export async function requestFcmToken(): Promise<{ token: string | null; reason?: string }> {
-  const supported = await isPushSupported();
-  if (!supported) {
+  if (!hasNativePushApis()) {
+    if (isIosDevice() && !isStandalonePwa()) {
+      return {
+        token: null,
+        reason:
+          "Sur iPhone, ajoutez d'abord PermiConduit à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis ouvrez l'app installée pour activer les notifications.",
+      };
+    }
     return { token: null, reason: "Votre navigateur ne prend pas en charge les notifications Push." };
   }
 
@@ -62,13 +95,18 @@ export async function requestFcmToken(): Promise<{ token: string | null; reason?
     };
   }
 
-  const permission = await Notification.requestPermission();
+  // IMPORTANT (iOS Safari PWA) : Notification.requestPermission() doit être appelé
+  // avant tout `await` pour conserver le geste utilisateur.
+  const permission =
+    Notification.permission === "granted"
+      ? "granted"
+      : await Notification.requestPermission();
   if (permission !== "granted") {
     return {
       token: null,
       reason:
         permission === "denied"
-          ? "Les notifications ont été bloquées dans votre navigateur. Autorisez-les dans les paramètres du site."
+          ? "Les notifications ont été bloquées. Autorisez-les dans les réglages du site ou de votre téléphone."
           : "Autorisation non accordée.",
     };
   }

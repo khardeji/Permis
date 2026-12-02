@@ -10,6 +10,9 @@ const registerSchema = z.object({
   password: z.string().min(8, "Mot de passe : 8 caractères minimum").max(72),
   account_type: z.enum(["student", "instructor"]),
   desired_instructor_id: z.string().trim().max(64).optional().default(""),
+  driving_school_name: z.string().trim().max(120).optional().default(""),
+  price_per_hour: z.number().min(0).max(500).nullable().optional(),
+  experience_years: z.number().int().min(0).max(60).nullable().optional(),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -47,15 +50,32 @@ export const registerAccount = createServerFn({ method: "POST" })
     }
 
     if (data.account_type === "instructor" && created.user?.id) {
-      await supabaseAdmin
+      const patch: Record<string, unknown> = {
+        first_name: firstName,
+        last_name: lastName,
+        availability: [],
+        updated_at: new Date().toISOString(),
+      };
+      if (data.driving_school_name) patch["driving_school_name"] = data.driving_school_name;
+      if (typeof data.price_per_hour === "number" && data.price_per_hour > 0) {
+        patch["price_per_hour"] = data.price_per_hour;
+      }
+      if (typeof data.experience_years === "number" && data.experience_years > 0) {
+        patch["experience_years"] = data.experience_years;
+      }
+
+      const { error: instErr } = await supabaseAdmin
         .from("instructors")
-        .update({
-          first_name: firstName,
-          last_name: lastName,
-          availability: [],
-          updated_at: new Date().toISOString(),
-        })
+        .update(patch)
         .eq("user_id", created.user.id);
+
+      if (instErr && instErr.message.includes("driving_school")) {
+        delete patch["driving_school_name"];
+        await supabaseAdmin
+          .from("instructors")
+          .update(patch)
+          .eq("user_id", created.user.id);
+      }
     }
 
     return { ok: true as const, userId: created.user?.id ?? null };

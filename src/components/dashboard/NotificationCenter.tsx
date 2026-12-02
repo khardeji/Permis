@@ -17,7 +17,7 @@ import { EmptyState, PageHeader, Panel } from "@/components/dashboard/DashboardS
 import { playNotificationChime } from "@/components/dashboard/NotificationsBell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, useRoles, type Role } from "@/lib/auth";
-import { detectDeviceLabel, isPushSupported, requestFcmToken } from "@/lib/firebase-web";
+import { detectDeviceLabel, isIosDevice, isPushSupported, isStandalonePwa, requestFcmToken } from "@/lib/firebase-web";
 import { sendTestPush } from "@/lib/notifications.functions";
 import { fmtRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -59,10 +59,12 @@ export function NotificationSettingsCard({ role }: { role: Role }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [supported, setSupported] = useState<boolean | null>(null);
+  const [iosNeedsInstall, setIosNeedsInstall] = useState(false);
   const [enabling, setEnabling] = useState(false);
   const [testing, setTesting] = useState(false);
 
   useEffect(() => {
+    setIosNeedsInstall(isIosDevice() && !isStandalonePwa());
     isPushSupported().then(setSupported);
   }, []);
 
@@ -257,9 +259,20 @@ export function NotificationSettingsCard({ role }: { role: Role }) {
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {supported === false ? (
-                  <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <BellOff className="size-3.5" /> Non pris en charge sur ce navigateur.
-                  </p>
+                  iosNeedsInstall ? (
+                    <div className="w-full rounded-lg border border-brand/30 bg-card/90 p-3 text-xs text-foreground">
+                      <p className="font-semibold text-primary">Activer sur iPhone (iOS 16.4+)</p>
+                      <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-muted-foreground">
+                        <li>Ouvrez cette page dans <strong>Safari</strong> puis appuyez sur <strong>Partager</strong> (icône carré + flèche).</li>
+                        <li>Choisissez <strong>« Sur l'écran d'accueil »</strong> puis appuyez sur <strong>Ajouter</strong>.</li>
+                        <li>Ouvrez l'application <strong>PermiConduit</strong> depuis votre écran d'accueil et revenez ici pour activer les notifications.</li>
+                      </ol>
+                    </div>
+                  ) : (
+                    <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <BellOff className="size-3.5" /> Non pris en charge sur ce navigateur.
+                    </p>
+                  )
                 ) : (
                   <Button type="button" size="sm" variant="brand" disabled={enabling} onClick={enablePushOnDevice}>
                     {enabling ? <Loader2 className="animate-spin" /> : <Bell />}

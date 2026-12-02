@@ -39,7 +39,7 @@ export const Route = createFileRoute("/inscription")({
   component: Signup,
 });
 
-const schema = z.object({
+const baseSchema = z.object({
   first_name: z.string().trim().min(2, "Indiquez votre prénom").max(60),
   last_name: z.string().trim().min(2, "Indiquez votre nom").max(60),
   phone: z.string().trim().min(8, "Téléphone invalide").max(30),
@@ -53,14 +53,15 @@ function Signup() {
   const navigate = useNavigate();
   const { data: instructors } = useSuspenseQuery(instructorsQuery());
   const [type, setType] = useState<"eleve" | "moniteur">(search["type"] ?? "eleve");
-  const [city, setCity] = useState("");
+  const [studentCity, setStudentCity] = useState("");
+  const [instructorCity, setInstructorCity] = useState("");
   const [desired, setDesired] = useState<string>(search["moniteur"] ?? "none");
   const [busy, setBusy] = useState(false);
 
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
+  async function submitStudent(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const raw = Object.fromEntries(new FormData(e.currentTarget));
-    const parsed = schema.safeParse({ ...raw, city });
+    const parsed = baseSchema.safeParse({ ...raw, city: studentCity });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Formulaire invalide");
       return;
@@ -75,8 +76,8 @@ function Signup() {
           city: parsed.data.city,
           email: parsed.data.email,
           password: parsed.data.password,
-          account_type: type === "moniteur" ? "instructor" : "student",
-          desired_instructor_id: type === "eleve" && desired !== "none" ? desired : "",
+          account_type: "student",
+          desired_instructor_id: desired !== "none" ? desired : "",
         },
       });
       if (!res.ok) {
@@ -96,7 +97,63 @@ function Signup() {
         return;
       }
 
-      toast.success("Compte créé !", { description: "Bienvenue sur PermiConduit." });
+      toast.success("Compte élève créé !", { description: "Bienvenue sur PermiConduit." });
+      navigate({ to: "/espace", replace: true });
+    } catch (err) {
+      setBusy(false);
+      toast.error("Inscription impossible", {
+        description: err instanceof Error ? err.message : "Une erreur est survenue.",
+      });
+    }
+  }
+
+  async function submitInstructor(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const raw = Object.fromEntries(new FormData(e.currentTarget));
+    const parsed = baseSchema.safeParse({ ...raw, city: instructorCity });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Formulaire invalide");
+      return;
+    }
+    const drivingSchoolName = String(raw["driving_school_name"] ?? "").trim();
+    const priceRaw = Number(raw["price_per_hour"] ?? "");
+    const expRaw = Number(raw["experience_years"] ?? "");
+
+    setBusy(true);
+    try {
+      const res = await registerAccount({
+        data: {
+          first_name: parsed.data.first_name,
+          last_name: parsed.data.last_name,
+          phone: parsed.data.phone,
+          city: parsed.data.city,
+          email: parsed.data.email,
+          password: parsed.data.password,
+          account_type: "instructor",
+          desired_instructor_id: "",
+          driving_school_name: drivingSchoolName,
+          price_per_hour: Number.isFinite(priceRaw) && priceRaw > 0 ? priceRaw : null,
+          experience_years: Number.isFinite(expRaw) && expRaw > 0 ? Math.round(expRaw) : null,
+        },
+      });
+      if (!res.ok) {
+        setBusy(false);
+        toast.error("Inscription impossible", { description: res.error });
+        return;
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
+      setBusy(false);
+      if (signInError) {
+        toast.success("Compte créé !", { description: "Vous pouvez maintenant vous connecter." });
+        navigate({ to: "/auth", search: { email: parsed.data.email }, replace: true });
+        return;
+      }
+
+      toast.success("Compte moniteur créé !", { description: "Bienvenue sur PermiConduit." });
       navigate({ to: "/espace", replace: true });
     } catch (err) {
       setBusy(false);
@@ -108,7 +165,7 @@ function Signup() {
 
   return (
     <AuthShell
-      title="Créer un compte"
+      title={type === "moniteur" ? "Créer un compte moniteur" : "Créer un compte élève"}
       subtitle={type === "moniteur" ? "Rejoignez le réseau des moniteurs partenaires." : "Trouvez votre moniteur et suivez votre progression."}
     >
       <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl bg-secondary p-1.5">
@@ -130,23 +187,23 @@ function Signup() {
         ))}
       </div>
 
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-        <F label="Prénom" name="first_name" autoComplete="given-name" />
-        <F label="Nom" name="last_name" autoComplete="family-name" />
-        <F label="Téléphone" name="phone" type="tel" autoComplete="tel" placeholder="+216 …" />
-        <div className="space-y-2">
-          <Label>Ville</Label>
-          <Select value={city} onValueChange={setCity}>
-            <SelectTrigger className="h-11"><SelectValue placeholder="Choisir" /></SelectTrigger>
-            <SelectContent>{CITIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
-        <F label="Email" name="email" type="email" autoComplete="email" className="sm:col-span-2" />
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="password">Mot de passe</Label>
-          <PasswordInput id="password" name="password" autoComplete="new-password" required className="h-11" />
-        </div>
-        {type === "eleve" && (
+      {type === "eleve" ? (
+        <form key="form-eleve" onSubmit={submitStudent} className="grid gap-4 sm:grid-cols-2">
+          <F label="Prénom" name="first_name" id="student_first_name" autoComplete="given-name" />
+          <F label="Nom" name="last_name" id="student_last_name" autoComplete="family-name" />
+          <F label="Téléphone" name="phone" id="student_phone" type="tel" autoComplete="tel" placeholder="+216 …" />
+          <div className="space-y-2">
+            <Label>Ville</Label>
+            <Select value={studentCity} onValueChange={setStudentCity}>
+              <SelectTrigger className="h-11"><SelectValue placeholder="Choisir" /></SelectTrigger>
+              <SelectContent>{CITIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <F label="Email" name="email" id="student_email" type="email" autoComplete="email" className="sm:col-span-2" />
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="student_password">Mot de passe</Label>
+            <PasswordInput id="student_password" name="password" autoComplete="new-password" required className="h-11" />
+          </div>
           <div className="space-y-2 sm:col-span-2">
             <Label>Moniteur souhaité</Label>
             <Select value={desired} onValueChange={setDesired}>
@@ -160,16 +217,62 @@ function Signup() {
             </Select>
             <p className="text-xs text-muted-foreground">Une demande d'inscription lui sera envoyée automatiquement.</p>
           </div>
-        )}
-        {type === "moniteur" && (
+          <Button type="submit" className="h-11 sm:col-span-2" disabled={busy}>
+            {busy && <Loader2 className="animate-spin" />} Créer mon compte élève
+          </Button>
+        </form>
+      ) : (
+        <form key="form-moniteur" onSubmit={submitInstructor} className="grid gap-4 sm:grid-cols-2">
+          <F label="Prénom" name="first_name" id="instructor_first_name" autoComplete="given-name" />
+          <F label="Nom" name="last_name" id="instructor_last_name" autoComplete="family-name" />
+          <F label="Téléphone" name="phone" id="instructor_phone" type="tel" autoComplete="tel" placeholder="+216 …" />
+          <div className="space-y-2">
+            <Label>Ville d'exercice</Label>
+            <Select value={instructorCity} onValueChange={setInstructorCity}>
+              <SelectTrigger className="h-11"><SelectValue placeholder="Choisir" /></SelectTrigger>
+              <SelectContent>{CITIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <F
+            label="Nom de l'auto-école (optionnel)"
+            name="driving_school_name"
+            id="instructor_school"
+            required={false}
+            placeholder="Ex. Auto-école Al Amel"
+            className="sm:col-span-2"
+          />
+          <F
+            label="Tarif horaire en DT (optionnel)"
+            name="price_per_hour"
+            id="instructor_price"
+            type="number"
+            min="0"
+            step="0.5"
+            required={false}
+            placeholder="Ex. 25"
+          />
+          <F
+            label="Années d'expérience (optionnel)"
+            name="experience_years"
+            id="instructor_exp"
+            type="number"
+            min="0"
+            required={false}
+            placeholder="Ex. 5"
+          />
+          <F label="Email professionnel" name="email" id="instructor_email" type="email" autoComplete="email" className="sm:col-span-2" />
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="instructor_password">Mot de passe</Label>
+            <PasswordInput id="instructor_password" name="password" autoComplete="new-password" required className="h-11" />
+          </div>
           <p className="rounded-lg bg-brand-soft px-3 py-2.5 text-sm text-primary sm:col-span-2">
             Votre profil sera visible dans l'annuaire après validation par l'équipe PermiConduit. Vous pouvez déjà utiliser votre tableau de bord.
           </p>
-        )}
-        <Button type="submit" className="h-11 sm:col-span-2" disabled={busy}>
-          {busy && <Loader2 className="animate-spin" />} Créer mon compte
-        </Button>
-      </form>
+          <Button type="submit" className="h-11 sm:col-span-2" disabled={busy}>
+            {busy && <Loader2 className="animate-spin" />} Créer mon compte moniteur
+          </Button>
+        </form>
+      )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Déjà inscrit ? <Link to="/auth" className="font-semibold text-primary hover:text-brand">Se connecter</Link>
       </p>
@@ -177,11 +280,12 @@ function Signup() {
   );
 }
 
-function F({ label, name, className, ...rest }: { label: string; name: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+function F({ label, name, id, className, required = true, ...rest }: { label: string; name: string; id?: string; className?: string; required?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const fieldId = id ?? name;
   return (
     <div className={cn("space-y-2", className)}>
-      <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} required className="h-11" {...rest} />
+      <Label htmlFor={fieldId}>{label}</Label>
+      <Input id={fieldId} name={name} required={required} className="h-11" {...rest} />
     </div>
   );
 }
