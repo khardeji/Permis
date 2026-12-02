@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/site/AuthShell";
-import { OrDivider, SocialButtons } from "@/components/site/SocialButtons";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, safeRedirect, REMEMBER_EMAIL_KEY, SESSION_ONLY_KEY, ACTIVE_SESSION_KEY } from "@/lib/auth";
 
@@ -157,8 +156,6 @@ function AuthPage() {
           </AlertDescription>
         </Alert>
       )}
-      <SocialButtons onSignedIn={goNext} />
-      <OrDivider />
       <form onSubmit={login} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
