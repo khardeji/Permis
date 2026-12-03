@@ -186,3 +186,49 @@ export const sendTestPush = createServerFn({ method: "POST" })
       category: "general",
     });
   });
+
+export const registerPushDevice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { token: string; role: "admin" | "instructor" | "student"; deviceLabel: string }) => ({
+    token: String(input.token).trim(),
+    role: input.role,
+    deviceLabel: String(input.deviceLabel || "Appareil Web").slice(0, 120),
+  }))
+  .handler(async ({ data, context }) => {
+    if (!data.token) return { ok: false as const, error: "Jeton manquant" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as unknown as { from: (t: string) => any };
+
+    // 1) Supprimer cet éventuel jeton s'il était lié à un autre compte sur le même téléphone
+    await admin.from("fcm_tokens").delete().eq("token", data.token);
+    // 2) Supprimer les anciens appareils de cet utilisateur pour ne garder que le nouvel appareil actif
+    await admin.from("fcm_tokens").delete().eq("user_id", context.userId);
+    // 3) Enregistrer le nouvel appareil
+    const { error } = await admin.from("fcm_tokens").insert({
+      user_id: context.userId,
+      role: data.role,
+      token: data.token,
+      device_label: data.deviceLabel,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      return { ok: false as const, error: error.message };
+    }
+    return { ok: true as const };
+  });
+
+export const unregisterPushDevice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { token?: string }) => ({
+    token: typeof input?.token === "string" && input.token.trim() ? input.token.trim() : undefined,
+  }))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as unknown as { from: (t: string) => any };
+    if (data.token) {
+      await admin.from("fcm_tokens").delete().eq("user_id", context.userId).eq("token", data.token);
+    } else {
+      await admin.from("fcm_tokens").delete().eq("user_id", context.userId);
+    }
+    return { ok: true as const };
+  });

@@ -8,6 +8,8 @@ import { LogoMark } from "@/components/site/Logo";
 import { NotificationsBell } from "./NotificationsBell";
 import { BackButton } from "@/components/site/BackButton";
 import { supabase } from "@/integrations/supabase/client";
+import { clearSavedDevicePushInfo, getSavedDevicePushInfo } from "@/lib/firebase-web";
+import { unregisterPushDevice } from "@/lib/notifications.functions";
 import { initials } from "@/lib/format";
 
 export type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }>; exact?: boolean; badge?: number };
@@ -27,6 +29,13 @@ export function DashboardShell({
   const qc = useQueryClient();
 
   async function signOut() {
+    try {
+      const saved = getSavedDevicePushInfo();
+      await unregisterPushDevice({ data: saved.token ? { token: saved.token } : {} });
+    } catch {
+      // ignore push unlink errors on logout
+    }
+    clearSavedDevicePushInfo();
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();

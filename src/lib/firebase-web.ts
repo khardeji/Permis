@@ -126,11 +126,80 @@ export async function requestFcmToken(): Promise<{ token: string | null; reason?
   return { token };
 }
 
+const FCM_TOKEN_STORAGE_KEY = "permiconduit_fcm_token_v2";
+const FCM_USER_STORAGE_KEY = "permiconduit_fcm_user_v2";
+
+export function getSavedDevicePushInfo(): { token: string | null; userId: string | null } {
+  if (typeof window === "undefined") return { token: null, userId: null };
+  try {
+    return {
+      token: localStorage.getItem(FCM_TOKEN_STORAGE_KEY),
+      userId: localStorage.getItem(FCM_USER_STORAGE_KEY),
+    };
+  } catch {
+    return { token: null, userId: null };
+  }
+}
+
+export function saveDevicePushInfo(userId: string, token: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(FCM_USER_STORAGE_KEY, userId);
+    localStorage.setItem(FCM_TOKEN_STORAGE_KEY, token);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearSavedDevicePushInfo(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(FCM_TOKEN_STORAGE_KEY);
+    localStorage.removeItem(FCM_USER_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export async function listenForegroundMessages(
   callback: (payload: MessagePayload) => void,
 ): Promise<() => void> {
+  const cleanups: (() => void)[] = [];
+
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    const onSwMessage = (event: MessageEvent) => {
+      const d = event.data as
+        | { type?: string; title?: string; body?: string; link?: string; category?: string }
+        | undefined;
+      if (!d || d.type !== "PERMICONDUIT_PUSH") return;
+      callback({
+        from: "permiconduit-sw",
+        collapseKey: d.category ?? "general",
+        messageId: String(Date.now()),
+        data: {
+          title: d.title ?? "PermiConduit",
+          body: d.body ?? "",
+          link: d.link ?? "/",
+          category: d.category ?? "general",
+        },
+      });
+    };
+    navigator.serviceWorker.addEventListener("message", onSwMessage);
+    cleanups.push(() => navigator.serviceWorker.removeEventListener("message", onSwMessage));
+  }
+
   const supported = await isPushSupported();
-  if (!supported) return () => {};
-  const messaging = getMessaging(getFirebaseApp());
-  return onMessage(messaging, callback);
+  if (supported) {
+    try {
+      const messaging = getMessaging(getFirebaseApp());
+      const unsub = onMessage(messaging, callback);
+      cleanups.push(unsub);
+    } catch {
+      // ignore
+    }
+  }
+
+  return () => {
+    for (const fn of cleanups) fn();
+  };
 }

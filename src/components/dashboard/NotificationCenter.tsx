@@ -17,8 +17,17 @@ import { EmptyState, PageHeader, Panel } from "@/components/dashboard/DashboardS
 import { playNotificationChime } from "@/components/dashboard/NotificationsBell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, useRoles, type Role } from "@/lib/auth";
-import { detectDeviceLabel, isIosDevice, isPushSupported, isStandalonePwa, requestFcmToken } from "@/lib/firebase-web";
-import { sendTestPush } from "@/lib/notifications.functions";
+import {
+  clearSavedDevicePushInfo,
+  detectDeviceLabel,
+  getSavedDevicePushInfo,
+  isIosDevice,
+  isPushSupported,
+  isStandalonePwa,
+  requestFcmToken,
+  saveDevicePushInfo,
+} from "@/lib/firebase-web";
+import { registerPushDevice, sendTestPush } from "@/lib/notifications.functions";
 import { fmtRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -127,19 +136,15 @@ export function NotificationSettingsCard({ role }: { role: Role }) {
         toast.error("Activation impossible", { description: res.reason });
         return;
       }
-      const { error } = await (supabase as unknown as { from: (t: string) => any })
-        .from("fcm_tokens")
-        .upsert(
-          {
-            user_id: user.id,
-            role,
-            token: res.token,
-            device_label: detectDeviceLabel(),
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "token" },
-        );
-      if (error) throw error;
+      const saved = await registerPushDevice({
+        data: {
+          token: res.token,
+          role,
+          deviceLabel: detectDeviceLabel(),
+        },
+      });
+      if (!saved.ok) throw new Error(saved.error || "Enregistrement impossible");
+      saveDevicePushInfo(user.id, res.token);
       if (!prefs.push_enabled) {
         await savePrefs({ push_enabled: true });
       }
@@ -184,6 +189,7 @@ export function NotificationSettingsCard({ role }: { role: Role }) {
       toast.error("Suppression impossible", { description: error.message });
       return;
     }
+    clearSavedDevicePushInfo();
     qc.invalidateQueries({ queryKey: ["fcm-tokens", user?.id] });
     toast.success("Appareil retiré");
   }
@@ -511,39 +517,28 @@ export function NotificationPermissionPrompt() {
   useEffect(() => {
     if (!user || typeof window === "undefined") return;
     if (!("Notification" in window)) return;
+    if (Notification.permission === "denied") return;
 
     let cancelled = false;
 
     isPushSupported().then(async (ok) => {
       if (!ok || cancelled) return;
 
-      // Si la permission est déjà accordée (ex: nouveau compte ou changement de compte sur le même téléphone),
-      // on enregistre automatiquement le jeton FCM de cet appareil pour l'utilisateur connecté.
-      if (Notification.permission === "granted") {
-        try {
-          const res = await requestFcmToken();
-          if (res.token && !cancelled) {
-            await (supabase as unknown as { from: (t: string) => any })
-              .from("fcm_tokens")
-              .upsert(
-                {
-                  user_id: user.id,
-                  role: primaryRole,
-                  token: res.token,
-                  device_label: detectDeviceLabel(),
-                  updated_at: new Date().toISOString(),
-                },
-                { onConflict: "token" },
-              );
-            qc.invalidateQueries({ queryKey: ["fcm-tokens", user.id] });
-          }
-        } catch {
-          // ignore silent sync errors
-        }
-        return;
+      const saved = getSavedDevicePushInfo();
+      const alreadyBoundToThisUser = saved.userId === user.id && Boolean(saved.token);
+
+      if (alreadyBoundToThisUser) {
+        // Vérifier que cet appareil existe toujours en base (sinon un autre téléphone l'a remplacé)
+        const { data: existing } = await (supabase as unknown as { from: (t: string) => any })
+          .from("fcm_tokens")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("token", saved.token)
+          .maybeSingle();
+        if (existing) return;
+        clearSavedDevicePushInfo();
       }
 
-      if (Notification.permission !== "default") return;
       try {
         if (sessionStorage.getItem(`${PROMPT_DISMISS_PREFIX}${user.id}`) === "1") return;
       } catch {
@@ -555,7 +550,7 @@ export function NotificationPermissionPrompt() {
     return () => {
       cancelled = true;
     };
-  }, [user, primaryRole, qc]);
+  }, [user]);
 
   function dismiss() {
     setOpen(false);
@@ -577,19 +572,15 @@ export function NotificationPermissionPrompt() {
         setOpen(false);
         return;
       }
-      const { error } = await (supabase as unknown as { from: (t: string) => any })
-        .from("fcm_tokens")
-        .upsert(
-          {
-            user_id: user.id,
-            role: primaryRole,
-            token: res.token,
-            device_label: detectDeviceLabel(),
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "token" },
-        );
-      if (error) throw error;
+      const saved = await registerPushDevice({
+        data: {
+          token: res.token,
+          role: primaryRole,
+          deviceLabel: detectDeviceLabel(),
+        },
+      });
+      if (!saved.ok) throw new Error(saved.error || "Enregistrement impossible");
+      saveDevicePushInfo(user.id, res.token);
       qc.invalidateQueries({ queryKey: ["fcm-tokens", user.id] });
       playNotificationChime();
       toast.success("Notifications activées sur cet appareil !");
@@ -610,10 +601,10 @@ export function NotificationPermissionPrompt() {
           <div className="mb-2 grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
             <BellRing className="size-6" />
           </div>
-          <DialogTitle>Activer les notifications PermiConduit ?</DialogTitle>
+          <DialogTitle>Activer les notifications sur cet appareil ?</DialogTitle>
           <DialogDescription>
-            Recevez vos rappels 1 heure avant chaque séance, les nouvelles demandes d'inscription et les mises à jour
-            importantes directement sur votre appareil, même lorsque l'application est fermée.
+            Recevez vos rappels 1 heure avant chaque séance, les nouvelles demandes et les mises à jour avec son et
+            bannière sur ce téléphone. L'activation remplace automatiquement tout ancien appareil lié à ce compte.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-2 gap-2 sm:gap-2">

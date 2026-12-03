@@ -190,10 +190,6 @@ export async function sendPushToUsers(params: {
           body: JSON.stringify({
             message: {
               token: entry.token,
-              notification: {
-                title: params.title,
-                body: params.body,
-              },
               data: {
                 title: params.title,
                 body: params.body,
@@ -203,21 +199,10 @@ export async function sendPushToUsers(params: {
               webpush: {
                 headers: {
                   Urgency: "high",
-                  TTL: "3600",
+                  TTL: "86400",
                 },
                 fcm_options: {
                   link: params.link ?? "/",
-                },
-                notification: {
-                  title: params.title,
-                  body: params.body,
-                  icon: "https://www.permiconduit.tn/pwa-192.png",
-                  badge: "https://www.permiconduit.tn/logo-mark.png",
-                  vibrate: [200, 100, 200],
-                  silent: false,
-                  renotify: true,
-                  requireInteraction: true,
-                  tag: `permiconduit-${params.category}-${Date.now()}`,
                 },
               },
             },
